@@ -1,4 +1,10 @@
-# FOX-IE Plugin Template
+<p align="center">
+  <img src="static/FOXIE-trimmed-rainbow.gif" alt="Fox-IE" width="256" height="256" />
+</p>
+
+<h1 align="center">FOX-IE Plugin Template</h1>
+
+<p align="center"><strong>Starter repository for building a FOX-IE add-on.</strong></p>
 
 Starter repository for building an add-on for [FOX-IE](https://github.com/Fox-IE/Fox-IE), a modular social platform. A FOX-IE plugin can add a new **post type** that appears in the shared feed (with its own card content and composer action) **and** its own pages and APIs under `/<id>`, all through the `@fox-ie/sdk` package.
 
@@ -124,7 +130,7 @@ The harness runs `foxie-plugin-check`, links the package, enables `FOX_IE_PLUGIN
 | `npm run check` | `foxie-plugin-check` (SDK-only imports, compatible `sdkVersion`, risk scan) and `svelte-check` |
 | `npm test` | Unit tests, hook tests with mocked storage, and an axe WCAG 2.1 AA scan of the card and composer form |
 
-CI (`.github/workflows/ci.yml`) runs both on every push and pull request. It installs `@fox-ie/sdk` from private GitHub Packages. The repository secret `FOX_IE_PACKAGES_TOKEN` must be a packages-read token for the `@fox-ie` scope.
+CI (`.github/workflows/ci.yml`) runs both on every push and pull request. It installs `@fox-ie/sdk` from private GitHub Packages with `FOX_IE_PACKAGES_TOKEN` or the Actions `GITHUB_TOKEN` after `@fox-ie/sdk` grants this repository read access. When Packages access is unavailable, CI checks out Fox-IE with `FOX_IE_REPO_TOKEN` or `FOX_IE_PACKAGES_TOKEN`, builds the SDK, and installs that build. Outside clones set a packages-read token and `@fox-ie:registry=https://npm.pkg.github.com`.
 
 ## Rules for external plugins
 
