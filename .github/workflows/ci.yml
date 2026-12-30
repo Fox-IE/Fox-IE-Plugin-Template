@@ -59,5 +59,8 @@ jobs:
       - name: Plugin check (SDK-only imports, sdkVersion, risk scan) and types
         run: npm run check
 
+      - name: Check changelog notes parser
+        run: node --test scripts/tests/changelog-section.test.mjs
+
       - name: Tests (unit, hooks, accessibility)
         run: npm test

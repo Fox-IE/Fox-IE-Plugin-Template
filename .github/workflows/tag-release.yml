@@ -1,0 +1,42 @@
+name: Tag Release
+
+on:
+  push:
+    tags:
+      - 'fox-ie-example-v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to publish (for example fox-ie-example-v1.2.0). Leave empty to backfill all tags missing releases.
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Create GitHub Release from tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ -n "$TAG" ]; then
+            if ! printf '%s' "$TAG" | grep -Eq '^fox-ie-example-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'; then
+              echo "::error::Invalid tag input (expected fox-ie-example-vMAJOR.MINOR.PATCH)"
+              exit 1
+            fi
+            node scripts/create-github-release-from-tag.mjs --sync "$TAG"
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            node scripts/create-github-release-from-tag.mjs --backfill-all
+          else
+            node scripts/create-github-release-from-tag.mjs --sync "${GITHUB_REF#refs/tags/}"
+          fi
