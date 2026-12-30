@@ -27,6 +27,7 @@ This template ships a working example plugin, **Highlights**:
 - [Project layout](#project-layout)
 - [Develop against a local FOX-IE](#develop-against-a-local-fox-ie)
 - [Checks and tests](#checks-and-tests)
+- [Releases](#releases)
 - [Rules for external plugins](#rules-for-external-plugins)
 - [Getting your plugin included](#getting-your-plugin-included)
 - [License](#license)
@@ -83,6 +84,9 @@ Replace `example` with your id and `@your-scope/foxie-plugin-example` with your 
 | Where | What to change |
 | --- | --- |
 | `package.json` | `name`, `description`, `foxie.id`, and `foxie.riskAllowances` reasons |
+| `.releaserc.json` | `tagFormat` (`fox-ie-<id>-v${version}`) and the `chore(release): <id>` commit message |
+| `.github/workflows/release.yml` | Sync step tag prefix (`fox-ie-<id>-v`) |
+| `.github/workflows/tag-release.yml` | Tag glob, example tag, and validation pattern |
 | `src/plugin.ts` | `id`, `enabledEnv` (`pluginEnabledEnvKey('<id>')`), `routePrefix` (`/<id>`), composer actions |
 | `src/plugin.server.ts`, `src/plugin.client.ts` | Export names, embed `ctaUrl` (must stay under `/<id>`) |
 | `src/lib/server/log.ts` | `createPluginLogger('<id>')` (logs go to the `fox-ie-<id>` service) |
@@ -131,6 +135,16 @@ The harness runs `foxie-plugin-check`, links the package, enables `FOX_IE_PLUGIN
 | `npm test` | Unit tests, hook tests with mocked storage, and an axe WCAG 2.1 AA scan of the card and composer form |
 
 CI (`.github/workflows/ci.yml`) runs both on every push and pull request. It installs `@fox-ie/sdk` from private GitHub Packages with `FOX_IE_PACKAGES_TOKEN` or the Actions `GITHUB_TOKEN` after `@fox-ie/sdk` grants this repository read access. When Packages access is unavailable, CI checks out Fox-IE with `FOX_IE_REPO_TOKEN` or `FOX_IE_PACKAGES_TOKEN`, builds the SDK, and installs that build. Outside clones set a packages-read token and `@fox-ie:registry=https://npm.pkg.github.com`.
+
+## Releases
+
+This repository follows the same Semantic Versioning, Conventional Commits, changelog, and release automation as [Fox-IE](https://github.com/Fox-IE/Fox-IE). Plugin versions stay independent of the host application.
+
+- `feat:` → `MINOR`
+- `fix:` → `PATCH`
+- `BREAKING CHANGE:` or `!` → `MAJOR`
+
+Do not manually edit version numbers or changelog entries for normal releases. Preview impact with `npm run release:dry-run`. Release automation runs from `main` with semantic-release after successful CI. The template plugin id is `example`, so tags use `fox-ie-example-vX.Y.Z` until the rename checklist updates `tagFormat`. `CHANGELOG.md` is the source for GitHub Release notes. Pin `conventional-changelog-conventionalcommits@^9.3.1` so Node 24 release notes generation stays compatible.
 
 ## Rules for external plugins
 

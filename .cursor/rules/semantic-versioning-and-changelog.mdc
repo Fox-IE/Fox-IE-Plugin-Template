@@ -1,0 +1,21 @@
+---
+description: Enforce semantic versioning and automated changelog practices
+alwaysApply: true
+---
+
+# Semantic Versioning and Changelog
+
+- Follow Semantic Versioning (`MAJOR.MINOR.PATCH`) for this plugin repository.
+- Use Conventional Commits so release automation can infer the version bump:
+  - `feat:` -> `MINOR`
+  - `fix:` -> `PATCH`
+  - `BREAKING CHANGE:` or `!` -> `MAJOR`
+- Do not manually edit version numbers or changelog entries for normal releases.
+- Use `npm run release:dry-run` locally to validate release impact before merging.
+- Release automation must run from `main` using `semantic-release`.
+- `@semantic-release/github` in [`.releaserc.json`](../../.releaserc.json) publishes the GitHub Release and tag; do not remove it from the plugin list.
+- Manually pushed tags without a release are backfilled by [`.github/workflows/tag-release.yml`](../../.github/workflows/tag-release.yml) using the matching `CHANGELOG.md` section.
+- Keep release config aligned across `.releaserc.json`, `package.json`, and CI workflow files.
+- After renaming the plugin id, set `tagFormat` to `fox-ie-<id>-v${version}` and update the tag-release workflow, README, and release commit message to match.
+- The template plugin id is `example`, so tags use `fox-ie-example-vX.Y.Z` until the id is renamed.
+- Pin `conventional-changelog-conventionalcommits@^9.3.1` so Node 24 release notes generation stays compatible.
