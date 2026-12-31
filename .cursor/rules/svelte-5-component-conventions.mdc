@@ -1,0 +1,18 @@
+---
+description: Svelte 5 runes and component conventions for plugin .svelte files
+globs:
+  - "**/*.svelte"
+  - "**/*.svelte.ts"
+  - "**/*.svelte.js"
+alwaysApply: false
+---
+
+# Svelte 5 component conventions
+
+- Props: typed `$props()`. Local mutable state: `$state`. Computed values: `$derived` / `$derived.by`. Do not use `$effect` to copy one piece of state into another. Do not use legacy `$:` or `createEventDispatcher`.
+- Reserve `$effect` for external systems (observers, subscriptions, third-party widgets) and return a cleanup.
+- Use event props (`onclick`, `oninput`, …), not `on:click`.
+- Key lists with a stable entity id: `{#each items as item (item.id)}`.
+- Prefer snippets and `{@render children()}` over legacy slots.
+- Card and composer components import types from `@fox-ie/sdk` and UI from `@fox-ie/sdk/ui` when needed. Plugin pages use Skeleton classes so they match FOX-IE themes.
+- After edits, run `npm run check`.

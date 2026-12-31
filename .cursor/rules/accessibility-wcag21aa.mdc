@@ -1,0 +1,16 @@
+---
+description: WCAG 2.1 AA requirements for plugin card, composer, pages, and axe tests
+globs:
+  - "**/*.svelte"
+  - src/**/*.test.ts
+  - src/lib/components/**
+alwaysApply: false
+---
+
+# Accessibility (WCAG 2.1 AA)
+
+- Interactive controls need accessible names (`aria-label` or visible text). Decorative icons use `aria-hidden="true"`.
+- Form fields use a `<label for>` or equivalent labeling (the example composer labels **Headline**).
+- Do not add `svelte-ignore a11y_*` without a comment and a follow-up plan.
+- The included axe test must pass for the **card** and **composer form**. Keep `npm test` scanning those surfaces with tags `wcag2a`, `wcag2aa`, and `wcag21aa`.
+- Card and plugin page markup must remain keyboard-usable and readable in every FOX-IE theme.

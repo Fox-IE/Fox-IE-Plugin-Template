@@ -1,0 +1,17 @@
+---
+description: Plugin-owned Postgres schema, allowed foreign keys, and drizzle migration naming
+globs:
+  - src/lib/server/db/**
+  - drizzle/**
+alwaysApply: false
+---
+
+# Schema and migrations
+
+- Keep database access inside the plugin's own Postgres schema (`pgSchema('<id>')`). The example schema is `example`, table `example.highlights`.
+- Reference host tables only through foreign keys to `public.posts` and `public.users`.
+- The first migration starts with `CREATE SCHEMA IF NOT EXISTS "<id>"`.
+- Generate SQL with drizzle-kit from `drizzle.config.ts` (`out: './drizzle'`, `schemaFilter` and `migrations.table` matching `<id>`).
+- This template names migrations after animals (example: `0000_fennec.sql`). Keep the `{index}_{name}.sql` filename and the `drizzle/meta/_journal.json` `tag` (filename without `.sql`) in sync after generate and any rename.
+- After renaming the plugin id, update `pgSchema`, schema/table references in `drizzle/*.sql`, `schemaFilter`, and `__drizzle_migrations_<id>`.
+- Host migrations apply plugin `drizzle/` after core. Do not edit core schema from this repository.
