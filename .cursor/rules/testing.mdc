@@ -1,0 +1,17 @@
+---
+description: Colocated Vitest tests and the required axe WCAG scan of the card and composer
+globs:
+  - src/**/*.test.ts
+  - src/**/tests/**
+  - vitest.config.ts
+  - package.json
+alwaysApply: false
+---
+
+# Testing
+
+- Run `npm test` (Vitest). Prefer targeted file patterns while iterating.
+- Place tests in colocated `tests/` folders next to the code under test (`src/lib/tests/`, `src/lib/components/tests/`, `src/tests/`).
+- Cover new behavior with unit tests, server hook tests (mock plugin storage; `@fox-ie/sdk/server` is host-provided), and boundary tests for SDK-only imports and `sdkVersion`.
+- Keep the axe WCAG 2.1 AA scan of the **card** and **composer form**. Interactive controls need accessible names. The scan must pass (`src/lib/components/tests/a11y.test.ts` in the example).
+- Use stable `[TST-…]` ids on new tests. After an id rename, keep ids aligned with the new plugin id.

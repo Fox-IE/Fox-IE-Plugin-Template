@@ -1,0 +1,45 @@
+---
+description: External SDK plugin contract — imports, manifest split, access, risks, env, hooks, cards
+globs:
+  - src/**
+  - package.json
+alwaysApply: false
+---
+
+# SDK plugin contract
+
+Encode the README [Rules for external plugins](../../README.md#rules-for-external-plugins). Do not contradict the README.
+
+## Imports and package metadata
+
+- Import FOX-IE code only from `@fox-ie/sdk`, `@fox-ie/sdk/server`, and `@fox-ie/sdk/ui`. Do not import `@fox-ie/core`, `@fox-ie/ui`, `$lib`, or another plugin.
+- `package.json` keeps `foxie.external: true` and `foxie.id` equal to the manifest `id`.
+- Declare a compatible `sdkVersion` on the manifest (`src/plugin.ts`).
+- List every risky capability (database driver, filesystem, child processes, sockets, foreign environment variables) in `foxie.riskAllowances` with a reason. `foxie-plugin-check` fails otherwise.
+
+## Manifest / server / client split
+
+- `src/plugin.ts` (`definePlugin`): client-safe fields only (`id`, `sdkVersion`, `enabledEnv`, `routePrefix` `/<id>`, `cardMinHeight`, `composerActions`, access flags). No server imports, no dynamic `import()`, no secret env names.
+- `src/plugin.server.ts` (`definePluginServer`): hooks and server integration. Lazy-import heavy modules inside hooks.
+- `src/plugin.client.ts` (`definePluginClient`): Svelte `card` and `composerForm`. Must not import `@fox-ie/sdk/server` or other server modules.
+- Routes in `src/routes/` import plugin modules by **package name**, never by relative path.
+
+## Enable toggle and access
+
+- The plugin loads only when `FOX_IE_PLUGIN_<ID>_ENABLED` is exactly `"true"`. Set `enabledEnv` with `pluginEnabledEnvKey('<id>')`.
+- Read only environment variables prefixed with `FOX_IE_PLUGIN_<ID>_`.
+- Access checks go through SDK **`hasPluginAccess`**. Do not read host grant lists in plugin routes or UI.
+- When `requiresAccessGrant` is true, gate pages and APIs with the SDK access helpers (`createPluginAccessGate` / `hasPluginAccess` from `@fox-ie/sdk` and `@fox-ie/sdk/server`).
+
+## Cards, composer, and post events
+
+- Links in embeds and notifications stay under `/<id>` or the plugin's own host. Card media comes from FOX-IE media storage.
+- Card content uses Skeleton UI classes and theme tokens. Keep it within `cardMinHeight`.
+- Treat composer `data` as untrusted. Validate it again in `onComposerSubmit` (see [security-invariants.mdc](security-invariants.mdc)).
+- Hook time budgets: composer submit **5 s**, post events **2 s**, batched `cardData` **250 ms** per feed request. Slow or failing hooks are logged and skipped; they never block core.
+- `onPostEvent` types: `deleted`, `moderator_removed`, `restored`. Hide plugin-owned public data on moderator removal; deletes may cascade through the post foreign key.
+- Composer actions appear on create post only.
+
+## Logging
+
+- Emit logs with `createPluginLogger('<id>')` in `src/lib/server/log.ts`. The service slug is `fox-ie-<id>`.

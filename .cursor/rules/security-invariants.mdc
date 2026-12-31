@@ -1,0 +1,20 @@
+---
+description: Client/server boundary, untrusted composer data, and no secrets in the client manifest
+globs:
+  - src/**
+  - package.json
+alwaysApply: false
+---
+
+# Security invariants
+
+- Treat composer data as untrusted input. Validate it again in `onComposerSubmit` before publishing or writing rows. Do not trust client-computed values.
+- `commit` writes only plugin-schema rows.
+- Keep secrets, tokens, and secret env var names out of `src/plugin.ts` and every other client-reachable module. Env names used for secrets belong in the server extension.
+- `src/plugin.ts` and `.svelte` files must not import `@fox-ie/sdk/server`, `src/lib/server/**`, or `$env/*/private`.
+- No `{@html}` on card payload or `cardData` values. Links use SDK URL guards (`safePluginHref` / `isSafePluginHref`). Card media URLs use `isSafePluginMediaUrl`.
+- Disable interactive card controls when `context.readonly` is true.
+- `cardData` returns only data the `viewer` may see, in one batched query per call.
+- `csrfSkipPaths` entries stay under `/<id>/` and require signature verification in the handler.
+- Do not return raw database errors to clients. Do not log secrets.
+- Risky capabilities stay listed in `foxie.riskAllowances` with a reason.

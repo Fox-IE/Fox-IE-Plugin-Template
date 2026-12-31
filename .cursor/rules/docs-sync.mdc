@@ -1,0 +1,18 @@
+---
+description: Keep README and repository docs current with implemented plugin behavior
+globs:
+  - README.md
+  - AGENTS.md
+  - docs/**
+  - CHANGELOG.md
+alwaysApply: false
+---
+
+# Documentation sync
+
+- Document only **implemented** behavior. Do not describe planned features as if they exist.
+- When architecture, commands, rename steps, or user-visible plugin behavior change, update [README.md](../../README.md) in the same change.
+- Keep the README [Rules for external plugins](../../README.md#rules-for-external-plugins) aligned with the Cursor rules. Do not contradict the README.
+- If this repository later adds `docs/`, keep those files current and index them from the README.
+- Do not add Help-center rules or a Help tree unless the template already has `docs/help/`.
+- After renaming the plugin id, update README references from `example` / `fox-ie-example-vX.Y.Z` to the new id.

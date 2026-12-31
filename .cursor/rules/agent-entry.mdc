@@ -1,0 +1,12 @@
+---
+description: Read AGENTS.md and the matching scoped Cursor rule before editing this plugin
+alwaysApply: true
+---
+
+# Agent entry
+
+- Read **[AGENTS.md](../../AGENTS.md)** for layout, the SDK-only boundary, `npm run check` / `npm test`, host `plugin:dev`, and the rule index.
+- Follow **[README.md](../../README.md)**, including [Rules for external plugins](../../README.md#rules-for-external-plugins). Do not contradict the README.
+- Open the scoped file in **`.cursor/rules/*.mdc`** that matches the task. Do not paste the full catalog here.
+- Import FOX-IE code only through `@fox-ie/sdk`, `@fox-ie/sdk/server`, and `@fox-ie/sdk/ui`.
+- Use generic `<id>` / `example` language. The template id is `example` until the rename checklist is done.

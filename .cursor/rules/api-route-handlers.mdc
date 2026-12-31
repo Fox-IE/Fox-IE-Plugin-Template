@@ -1,0 +1,19 @@
+---
+description: Conventions for plugin API handlers under src/routes/api
+globs:
+  - src/routes/api/**/+server.ts
+alwaysApply: false
+---
+
+# API route handlers
+
+Plugin APIs are served at `/<id>/api/*` after the host syncs `src/routes/`.
+
+- Import plugin modules by package name, never by relative path.
+- Validate every query param, path param, and body field on the server. Client checks are not enough.
+- Bound list sizes (the example clamps `limit`). Do not return unbounded result sets.
+- Read the actor from `locals.user` when the endpoint is not public. Unauthenticated callers get `401`. Authenticated callers without access get `403`. Delegate grant checks to SDK `hasPluginAccess`.
+- Public endpoints must be intentional (the example `GET /example/api/highlights` is public).
+- Do not use `GET` for state changes.
+- Match neighboring handlers' status and JSON shape. Do not leak raw database errors, tokens, or secrets.
+- Add or update colocated tests for validation and error branches.
