@@ -8,7 +8,7 @@ This repository is a public GitHub template for an **external FOX-IE plugin** bu
 | --- | --- |
 | `src/plugin.ts` | Client-safe manifest (`definePlugin`). Ships to the browser. No server imports and no secret env names |
 | `src/plugin.server.ts` | Server hooks (`definePluginServer`): `onComposerSubmit`, `onPostEvent`, optional `cardData` and links |
-| `src/plugin.client.ts` | Lazy client module (`definePluginClient`): card and composer form |
+| `src/plugin.client.ts` | Lazy client module (`definePluginClient`): card, composer form, and optional Settings sections |
 | `src/lib/` | Client-safe shared helpers |
 | `src/lib/server/` | Server-only modules (database, logger) |
 | `src/lib/server/db/schema.ts` | Plugin-owned tables in `pgSchema('<id>')` |

@@ -18,6 +18,7 @@ This template ships a working example plugin, **Highlights**:
 | API | `GET /example/api/highlights` returns recent highlights as JSON |
 | Database | Owns the `example.highlights` table (its own Postgres schema and migration history) |
 | Post events | Hides a highlight when a moderator removes the post and restores it when the post is restored |
+| Settings | None. The example does not send notifications. An add-on that sends notifications defines that preference on its own Settings sections. |
 
 ## Table of contents
 
@@ -153,6 +154,7 @@ Do not manually edit version numbers or changelog entries for normal releases. P
 - Declare every risky capability (database driver, filesystem, child processes, sockets, foreign environment variables) in `foxie.riskAllowances` with a reason; `foxie-plugin-check` fails otherwise.
 - Read only environment variables prefixed with `FOX_IE_PLUGIN_<ID>_`.
 - Links in embeds and notifications must stay under `/<id>` or the plugin's own host. Card media must come from FOX-IE media storage.
+- An add-on that sends notifications (`createPluginNotification` / `createPluginNotifier`) defines that preference on its own Settings sections (`settingsLinks` plus `settingsSections`) and persists it with `getPluginNotificationPreference` / `setPluginNotificationPreference`. FOX-IE mounts Settings only when those sections are defined. Until the member saves the add-on's setting, delivery still uses the retained account-level `notifyFromPlugins` flag.
 - Card content uses Skeleton UI classes and theme tokens so it matches every FOX-IE theme. Keep it within `cardMinHeight` to avoid layout shift.
 - Treat composer data as untrusted input: validate it again in `onComposerSubmit`.
 - Interactive controls need accessible names. The included axe test must pass.

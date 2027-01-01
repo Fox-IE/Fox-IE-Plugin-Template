@@ -8,6 +8,10 @@ import {
 /**
  * Server extension. Imported only by the FOX-IE server build; heavy modules
  * are loaded lazily inside hooks so the manifest stays cheap to load.
+ *
+ * This example sends no notifications and therefore defines no Settings
+ * sections. An add-on that calls createPluginNotification must add
+ * settingsLinks here and matching settingsSections on the client.
  */
 export const examplePluginServer = definePluginServer({
 	/** Validates the composer form and returns what FOX-IE should publish. */

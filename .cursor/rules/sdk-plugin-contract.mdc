@@ -21,7 +21,7 @@ Encode the README [Rules for external plugins](../../README.md#rules-for-externa
 
 - `src/plugin.ts` (`definePlugin`): client-safe fields only (`id`, `sdkVersion`, `enabledEnv`, `routePrefix` `/<id>`, `cardMinHeight`, `composerActions`, access flags). No server imports, no dynamic `import()`, no secret env names.
 - `src/plugin.server.ts` (`definePluginServer`): hooks and server integration. Lazy-import heavy modules inside hooks.
-- `src/plugin.client.ts` (`definePluginClient`): Svelte `card` and `composerForm`. Must not import `@fox-ie/sdk/server` or other server modules.
+- `src/plugin.client.ts` (`definePluginClient`): Svelte `card`, `composerForm`, and optional `settingsSections`. FOX-IE mounts Settings only when `settingsSections` is defined. Must not import `@fox-ie/sdk/server` or other server modules.
 - Routes in `src/routes/` import plugin modules by **package name**, never by relative path.
 
 ## Enable toggle and access
@@ -34,6 +34,7 @@ Encode the README [Rules for external plugins](../../README.md#rules-for-externa
 ## Cards, composer, and post events
 
 - Links in embeds and notifications stay under `/<id>` or the plugin's own host. Card media comes from FOX-IE media storage.
+- If the plugin sends notifications, define that preference on Settings (`settingsLinks` and matching `settingsSections`) and persist it with `getPluginNotificationPreference` / `setPluginNotificationPreference` from `@fox-ie/sdk/server`. Do not rely on a core Settings toggle. Until the member saves the plugin setting, delivery still uses the retained `notifyFromPlugins` flag.
 - Card content uses Skeleton UI classes and theme tokens. Keep it within `cardMinHeight`.
 - Treat composer `data` as untrusted. Validate it again in `onComposerSubmit` (see [security-invariants.mdc](security-invariants.mdc)).
 - Hook time budgets: composer submit **5 s**, post events **2 s**, batched `cardData` **250 ms** per feed request. Slow or failing hooks are logged and skipped; they never block core.
