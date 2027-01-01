@@ -21,6 +21,19 @@ export async function setHighlightHidden(postId: string, hidden: boolean): Promi
 		.where(eq(highlights.postId, postId));
 }
 
+/** Highlights authored by one user, including hidden rows, for GDPR export. */
+export async function listHighlightsForAuthor(authorUserId: string): Promise<HighlightListItem[]> {
+	return db
+		.select({
+			postId: highlights.postId,
+			headline: highlights.headline,
+			createdAt: highlights.createdAt
+		})
+		.from(highlights)
+		.where(eq(highlights.authorUserId, authorUserId))
+		.orderBy(desc(highlights.createdAt));
+}
+
 /** Newest visible Highlights for the plugin page and API. */
 export async function listRecentHighlights(limit = 20): Promise<HighlightListItem[]> {
 	return db

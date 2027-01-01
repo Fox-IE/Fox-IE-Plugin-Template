@@ -9,11 +9,11 @@ import { definePlugin, pluginEnabledEnvKey } from '@fox-ie/sdk';
  */
 export const examplePlugin = definePlugin({
 	id: 'example',
-	sdkVersion: '0.1.0',
+	sdkVersion: '0.2.0',
 	enabledEnv: pluginEnabledEnvKey('example'),
 	routePrefix: '/example',
 	usesAppShell: false,
-	requiresAccessGrant: false,
+	requiresAccessGrant: true,
 	cardMinHeight: { feed: 96, focus: 120 },
 	composerActions: [
 		{ id: 'highlight', label: 'Highlight', description: 'Add a large headline to the post' }

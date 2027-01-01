@@ -14,7 +14,7 @@ This template ships a working example plugin, **Highlights**:
 | --- | --- |
 | Composer action | Adds **Highlight** under **Content** in the post composer with a headline field |
 | Feed card | Renders the headline inside the card center; FOX-IE keeps the author header, tags, and engagement row |
-| Plugin page | `/example` lists recent highlights |
+| Plugin page | `/example` lists recent highlights (public). `/example/manage` lists the signed-in author's highlights and requires plugin access |
 | API | `GET /example/api/highlights` returns recent highlights as JSON |
 | Database | Owns the `example.highlights` table (its own Postgres schema and migration history) |
 | Post events | Hides a highlight when a moderator removes the post and restores it when the post is restored |
@@ -77,7 +77,7 @@ Posts created by a plugin are ordinary FOX-IE posts. They keep likes, comments, 
 
 ## Rename checklist
 
-The plugin id ties everything together. It must be lowercase letters, digits, and hyphens, start with a letter, and not collide with FOX-IE routes or packages (`mod`, `store`, `creator`, `api`, `core`, `ui`, `sdk`).
+Run `node scripts/rename-plugin.mjs <new-id>` and then review the diff. The plugin id ties everything together. It must be lowercase letters, digits, and hyphens, start with a letter, and not collide with FOX-IE routes or packages (`mod`, `store`, `creator`, `api`, `core`, `ui`, `sdk`).
 
 Replace `example` with your id and `@your-scope/foxie-plugin-example` with your package name in:
 
@@ -134,7 +134,7 @@ The harness runs `foxie-plugin-check`, links the package, enables `FOX_IE_PLUGIN
 | `npm run check` | `foxie-plugin-check` (SDK-only imports, compatible `sdkVersion`, risk scan) and `svelte-check` |
 | `npm test` | Unit tests, hook tests with mocked storage, and an axe WCAG 2.1 AA scan of the card and composer form |
 
-CI (`.github/workflows/ci.yml`) runs both on every push and pull request. It installs `@fox-ie/sdk` from private GitHub Packages with `FOX_IE_PACKAGES_TOKEN` or the Actions `GITHUB_TOKEN` after `@fox-ie/sdk` grants this repository read access. When Packages access is unavailable, CI checks out Fox-IE with `FOX_IE_REPO_TOKEN` or `FOX_IE_PACKAGES_TOKEN`, builds the SDK, and installs that build. Outside clones set a packages-read token and `@fox-ie:registry=https://npm.pkg.github.com`.
+CI (`.github/workflows/ci.yml`) runs both on every push and pull request. It installs `@fox-ie/sdk` from private GitHub Packages with `FOX_IE_PACKAGES_TOKEN` or the Actions `GITHUB_TOKEN` after `@fox-ie/sdk` grants this repository read access. When Packages access is unavailable, CI checks out the Fox-IE branch with the same name when that branch exists, otherwise Fox-IE `main`, using `FOX_IE_REPO_TOKEN` or `FOX_IE_PACKAGES_TOKEN`, then builds the SDK and installs that build. Outside clones set a packages-read token and `@fox-ie:registry=https://npm.pkg.github.com`.
 
 ## Releases
 
@@ -149,6 +149,8 @@ Do not manually edit version numbers or changelog entries for normal releases. P
 ## Rules for external plugins
 
 - Import FOX-IE code only from `@fox-ie/sdk`, `@fox-ie/sdk/server`, and `@fox-ie/sdk/ui`.
+- Do not import core `users` tables. Author-scoped core reads use SDK helpers such as `listOwnPosts`.
+- Export `dataExport` and `canDeleteUser`, or declare `storesPersonalData: false`. External plugins must not export `hooks.globalHandle`.
 - Keep database access inside the plugin's own Postgres schema. Reference core tables only through foreign keys to `public.posts` and `public.users`.
 - Declare every risky capability (database driver, filesystem, child processes, sockets, foreign environment variables) in `foxie.riskAllowances` with a reason; `foxie-plugin-check` fails otherwise.
 - Read only environment variables prefixed with `FOX_IE_PLUGIN_<ID>_`.
