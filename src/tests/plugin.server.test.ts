@@ -20,6 +20,13 @@ beforeEach(() => {
 });
 
 describe('example plugin server', () => {
+	it('[TST-EXAMPLE-SERVER-003] exports author highlights and allows account deletion', async () => {
+		expect(examplePluginServer.canDeleteUser).toBeTypeOf('function');
+		expect(await examplePluginServer.canDeleteUser!('user-1')).toEqual({ ok: true });
+		expect(examplePlugin.requiresAccessGrant).toBe(true);
+		expect(examplePluginServer.publicPaths).toEqual(['/', '/api/highlights']);
+	});
+
 	it('[TST-EXAMPLE-SERVER-001] publishes a valid highlight and stores it on commit', async () => {
 		const result = await examplePluginServer.onComposerSubmit!({
 			userId: 'user-1',
@@ -51,7 +58,7 @@ describe('example plugin server', () => {
 		expect(result).toEqual({ ok: false, error: 'Add a headline of 1–80 characters' });
 	});
 
-	it('[TST-EXAMPLE-SERVER-003] hides and restores highlights with moderation events', async () => {
+	it('[TST-EXAMPLE-SERVER-004] hides and restores highlights with moderation events', async () => {
 		const base = { postId: 'post-1', postType: examplePlugin.id };
 		await examplePluginServer.onPostEvent!({ ...base, type: 'moderator_removed' });
 		await examplePluginServer.onPostEvent!({ ...base, type: 'restored' });

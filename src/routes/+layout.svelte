@@ -11,6 +11,7 @@
 <PluginShell title="Highlights" brandHref={data.mainAppUrl} backHref={data.mainAppUrl}>
 	{#snippet nav()}
 		<a class="btn btn-sm preset-tonal" href={data.homeHref}>Highlights</a>
+		<a class="btn btn-sm preset-tonal" href={`${data.homeHref.replace(/\/$/, '')}/manage`}>Manage</a>
 	{/snippet}
 	{@render children()}
 </PluginShell>

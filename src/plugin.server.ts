@@ -10,6 +10,8 @@ import {
  * are loaded lazily inside hooks so the manifest stays cheap to load.
  */
 export const examplePluginServer = definePluginServer({
+	requiredEnv: ['FOX_IE_PLUGIN_EXAMPLE_PUBLIC_APP_URL'],
+	publicPaths: ['/', '/api/highlights'],
 	/** Validates the composer form and returns what FOX-IE should publish. */
 	onComposerSubmit: async ({ userId, data }) => {
 		const headline = parseHighlightFormValue(data);
@@ -39,5 +41,18 @@ export const examplePluginServer = definePluginServer({
 		if (event.type === 'deleted') return;
 		const { setHighlightHidden } = await import('./lib/server/highlights');
 		await setHighlightHidden(event.postId, event.type === 'moderator_removed');
-	}
+	},
+
+	dataExport: async (user) => {
+		const { listHighlightsForAuthor } = await import('./lib/server/highlights');
+		const rows = await listHighlightsForAuthor(user.id);
+		return {
+			highlights: rows.map((row) => ({
+				postId: row.postId,
+				headline: row.headline,
+				createdAt: row.createdAt.toISOString()
+			}))
+		};
+	},
+	canDeleteUser: async (_userId: string) => ({ ok: true as const })
 });

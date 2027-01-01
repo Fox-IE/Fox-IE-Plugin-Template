@@ -29,7 +29,8 @@ Encode the README [Rules for external plugins](../../README.md#rules-for-externa
 - The plugin loads only when `FOX_IE_PLUGIN_<ID>_ENABLED` is exactly `"true"`. Set `enabledEnv` with `pluginEnabledEnvKey('<id>')`.
 - Read only environment variables prefixed with `FOX_IE_PLUGIN_<ID>_`.
 - Access checks go through SDK **`hasPluginAccess`**. Do not read host grant lists in plugin routes or UI.
-- When `requiresAccessGrant` is true, gate pages and APIs with the SDK access helpers (`createPluginAccessGate` / `hasPluginAccess` from `@fox-ie/sdk` and `@fox-ie/sdk/server`).
+- When `requiresAccessGrant` is true, the host always composes the access gate. Declare `publicPaths` for pages and APIs that stay reachable without a grant. Gate remaining pages and APIs with helpers that return 401/403.
+- Export `dataExport` and `canDeleteUser`, or declare `storesPersonalData: false`. Do not export `hooks.globalHandle`.
 
 ## Cards, composer, and post events
 
