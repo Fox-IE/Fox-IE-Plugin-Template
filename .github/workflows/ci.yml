@@ -28,11 +28,27 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.FOX_IE_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
         run: npm install
 
+      # Matching branch names keep a stacked SDK bump checking against the
+      # companion host PR. Other runs still use the host default branch.
+      - name: Resolve FOX-IE SDK fallback ref
+        id: foxie-ref
+        if: steps.packages.outcome == 'failure'
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          ref=main
+          if [ -n "$BRANCH" ] && git ls-remote --exit-code --heads https://github.com/Fox-IE/Fox-IE.git "refs/heads/${BRANCH}" >/dev/null; then
+            ref="$BRANCH"
+          fi
+          echo "Using FOX-IE SDK fallback ref: $ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
       - name: Checkout FOX-IE for SDK fallback
         if: steps.packages.outcome == 'failure'
         uses: actions/checkout@v7
         with:
           repository: Fox-IE/Fox-IE
+          ref: ${{ steps.foxie-ref.outputs.ref }}
           path: .foxie
           token: ${{ secrets.FOX_IE_REPO_TOKEN || secrets.FOX_IE_PACKAGES_TOKEN }}
           submodules: recursive
