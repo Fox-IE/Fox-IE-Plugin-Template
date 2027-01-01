@@ -30,30 +30,23 @@ jobs:
 
       # Matching branch names keep a stacked SDK bump checking against the
       # companion host PR. Other runs still use the host default branch.
-      - name: Resolve FOX-IE SDK fallback ref
-        id: foxie-ref
+      - name: Checkout matching FOX-IE SDK fallback branch
+        id: foxie-host-branch
         if: steps.packages.outcome == 'failure'
-        env:
-          BRANCH: ${{ github.head_ref || github.ref_name }}
-          TOKEN: ${{ secrets.FOX_IE_REPO_TOKEN || secrets.FOX_IE_PACKAGES_TOKEN }}
-        run: |
-          ref=main
-          remote=https://github.com/Fox-IE/Fox-IE.git
-          if [ -n "$TOKEN" ]; then
-            remote="https://x-access-token:${TOKEN}@github.com/Fox-IE/Fox-IE.git"
-          fi
-          if [ -n "$BRANCH" ] && git ls-remote --exit-code --heads "$remote" "refs/heads/${BRANCH}" >/dev/null; then
-            ref="$BRANCH"
-          fi
-          echo "Using FOX-IE SDK fallback ref: $ref"
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
-
-      - name: Checkout FOX-IE for SDK fallback
-        if: steps.packages.outcome == 'failure'
+        continue-on-error: true
         uses: actions/checkout@v7
         with:
           repository: Fox-IE/Fox-IE
-          ref: ${{ steps.foxie-ref.outputs.ref }}
+          ref: ${{ github.head_ref || github.ref_name }}
+          path: .foxie
+          token: ${{ secrets.FOX_IE_REPO_TOKEN || secrets.FOX_IE_PACKAGES_TOKEN }}
+          submodules: recursive
+
+      - name: Checkout FOX-IE for SDK fallback
+        if: steps.packages.outcome == 'failure' && steps.foxie-host-branch.outcome == 'failure'
+        uses: actions/checkout@v7
+        with:
+          repository: Fox-IE/Fox-IE
           path: .foxie
           token: ${{ secrets.FOX_IE_REPO_TOKEN || secrets.FOX_IE_PACKAGES_TOKEN }}
           submodules: recursive
